@@ -1,0 +1,17 @@
+{
+  "name": "ad-cut-for-spotify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome, Firefox and Safari extension that reloads the Spotify web player during ads.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "lint:firefox": "npm run build && web-ext lint --source-dir dist/firefox",
+    "firefox": "web-ext run --source-dir extension --start-url https://open.spotify.com",
+    "build": "node scripts/build.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0",
+    "web-ext": "^8.0.0"
+  }
+}

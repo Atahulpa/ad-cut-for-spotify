@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ad Cut for Spotify · Settings</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        padding: 28px 20px 60px;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        display: grid;
+        gap: 16px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header img {
+        width: 40px;
+        height: 40px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 12px 18px;
+        align-items: start;
+      }
+      label.field {
+        display: grid;
+        gap: 4px;
+        font-size: 13px;
+      }
+      label.field small {
+        color: var(--muted);
+      }
+      .signal {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 8px 12px;
+        align-items: start;
+        padding: 12px 0;
+        border-top: 1px solid var(--border);
+      }
+      .signal:first-of-type {
+        border-top: 0;
+      }
+      .signal .body {
+        display: grid;
+        gap: 6px;
+      }
+      .signal .body input,
+      .signal .body select {
+        width: 100%;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      #notice {
+        min-height: 20px;
+        font-size: 13px;
+      }
+      .ok {
+        color: var(--accent);
+      }
+      .ko {
+        color: var(--error);
+      }
+      textarea {
+        width: 100%;
+        min-height: 120px;
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 12px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+      }
+      td {
+        padding: 5px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      td:last-child {
+        text-align: right;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../icons/icon-128.png" alt="" />
+        <div>
+          <h1>Ad Cut for Spotify · Settings</h1>
+          <div class="muted">Everything is set here, no code needed. Changes apply as soon as you save.</div>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Behavior</h2>
+        <div class="grid">
+          <label class="field">When an ad is detected
+            <select id="mode">
+              <option value="reload">Reload the Spotify tab</option>
+              <option value="close-reopen">Close the tab and open a fresh one</option>
+            </select>
+          </label>
+          <label class="field">Resume the music afterwards
+            <select id="resume">
+              <option value="yes">Yes, click Play</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+          <label class="field">Signals needed
+            <input id="threshold" type="number" min="1" max="10" />
+            <small>How many signals must be true at the same time.</small>
+          </label>
+          <label class="field">Confirmation time (ms)
+            <input id="confirmMs" type="number" min="0" step="100" />
+            <small>The signals must stay true for this long.</small>
+          </label>
+          <label class="field">Maximum reloads per ad
+            <input id="maxAttempts" type="number" min="1" max="10" />
+            <small>Then give up until the next ad.</small>
+          </label>
+          <label class="field">Minimum delay between reloads (s)
+            <input id="cooldownS" type="number" min="0" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Detection signals</h2>
+        <p class="muted" style="margin-top: 0">
+          If Spotify changes its website, adjust or add a signal here. Use "Copy a snapshot" in the extension popup once
+          during an ad and once during a song, then keep what changes. Patterns are regular expressions (case-insensitive).
+        </p>
+        <div id="signals"></div>
+        <div class="actions" style="margin-top: 10px">
+          <button id="add">+ Add a signal</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Player</h2>
+        <div class="grid">
+          <label class="field">Play / Pause button (CSS selector)
+            <input id="playButton" />
+          </label>
+          <label class="field">Button labels while playing
+            <input id="pauseWords" />
+            <small>Pattern: the button shows "Pause" while music plays.</small>
+          </label>
+          <label class="field">Track name (CSS selector)
+            <input id="track" />
+            <small>Otherwise, the browser media info is used.</small>
+          </label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="primary" id="save">Save</button>
+        <button id="defaults">Restore default settings</button>
+        <span id="notice"></span>
+      </div>
+
+      <section class="card">
+        <h2>Statistics</h2>
+        <table id="stats"></table>
+        <div class="actions" style="margin-top: 10px">
+          <button id="resetStats">Reset</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Back up or share settings</h2>
+        <textarea id="json" spellcheck="false"></textarea>
+        <div class="actions" style="margin-top: 8px">
+          <button id="export">Show current settings</button>
+          <button id="import">Import the text above</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="rules.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

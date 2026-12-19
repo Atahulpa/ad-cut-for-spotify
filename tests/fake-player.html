@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spotify - Web Player</title>
+  </head>
+  <body>
+    <!--
+      Mimics the web player: same markers (data-testid) as the real page.
+      Scenario read from the URL (?ads=N): the ad comes back for N-1 reloads.
+      State survives reloads through sessionStorage, like Spotify's queue.
+    -->
+    <aside data-testid="now-playing-bar" aria-label="Now playing bar">
+      <div data-testid="now-playing-widget" id="widget">
+        <a data-testid="context-item-link" id="link" href="/track/abc123"><span data-testid="context-item-info-title" id="title">Test song</span></a>
+        <span id="artist">Test artist</span>
+      </div>
+      <div data-testid="player-controls">
+        <button data-testid="control-button-playpause" id="play" aria-label="Play">Play</button>
+        <button data-testid="control-button-skip-forward" id="next" aria-label="Next">Next</button>
+      </div>
+    </aside>
+    <script>
+      const params = new URLSearchParams(location.search);
+      if (!sessionStorage.getItem('adsLeft')) sessionStorage.setItem('adsLeft', params.get('ads') || '1');
+      sessionStorage.setItem('loads', String(Number(sessionStorage.getItem('loads') || 0) + 1));
+
+      const state = { playing: false, ad: false };
+
+      function draw() {
+        const link = document.getElementById('link');
+        if (state.ad) {
+          document.title = 'Advertisement';
+          link.removeAttribute('href');
+          document.getElementById('title').textContent = 'Advertisement';
+          document.getElementById('artist').textContent = 'Spotify';
+          document.getElementById('next').disabled = true;
+        } else {
+          document.title = state.playing ? 'Test song • Test artist' : 'Spotify - Web Player';
+          link.setAttribute('href', '/track/abc123');
+          document.getElementById('title').textContent = 'Test song';
+          document.getElementById('artist').textContent = 'Test artist';
+          document.getElementById('next').disabled = false;
+        }
+        document.getElementById('play').setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
+        navigator.mediaSession.metadata = new MediaMetadata(
+          state.ad ? { title: 'Advertisement', artist: 'Spotify' } : { title: 'Test song', artist: 'Test artist' }
+        );
+        navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
+      }
+
+      document.getElementById('play').addEventListener('click', () => {
+        state.playing = !state.playing;
+        sessionStorage.setItem('playClicks', String(Number(sessionStorage.getItem('playClicks') || 0) + 1));
+        // After a reload, if the ad must come back, it starts again on play.
+        if (state.playing && sessionStorage.getItem('adActive') === '1') state.ad = true;
+        draw();
+      });
+
+      // Commands for the tests.
+      window.startAd = () => {
+        const left = Number(sessionStorage.getItem('adsLeft'));
+        sessionStorage.setItem('adActive', '1');
+        sessionStorage.setItem('adsLeft', String(left));
+        state.playing = true;
+        state.ad = true;
+        draw();
+      };
+      window.play = () => {
+        state.playing = true;
+        draw();
+      };
+
+      // Reload during an ad: one ad fewer to come.
+      if (sessionStorage.getItem('adActive') === '1' && Number(sessionStorage.getItem('loads')) > 1) {
+        const left = Number(sessionStorage.getItem('adsLeft')) - 1;
+        sessionStorage.setItem('adsLeft', String(left));
+        if (left <= 0) sessionStorage.setItem('adActive', '0');
+      }
+      draw();
+    </script>
+  </body>
+</html>

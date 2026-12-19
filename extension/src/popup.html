@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ad Cut for Spotify</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        width: 340px;
+        padding: 14px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      header img {
+        width: 30px;
+        height: 30px;
+      }
+      header .title {
+        flex: 1;
+      }
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .number {
+        text-align: center;
+        padding: 10px 4px;
+      }
+      .number b {
+        display: block;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+      .number small {
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 0;
+        font-size: 12.5px;
+      }
+      #message {
+        margin: 10px 0;
+        font-size: 12.5px;
+        min-height: 18px;
+      }
+      #status {
+        font-weight: 600;
+      }
+      footer {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      footer > * {
+        flex: 1;
+        text-align: center;
+        font-size: 12.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="../icons/icon-128.png" alt="" />
+      <div class="title">
+        <h1>Ad Cut for Spotify</h1>
+        <div class="muted" id="status">…</div>
+      </div>
+      <label class="switch" title="Turn on or pause">
+        <input type="checkbox" id="enabled" />
+        <span></span>
+      </label>
+    </header>
+
+    <div class="numbers">
+      <div class="card number"><b id="skipped">0</b><small>ads skipped</small></div>
+      <div class="card number"><b id="rate">–</b><small>success</small></div>
+      <div class="card number"><b id="reloads">0</b><small>reloads</small></div>
+    </div>
+
+    <div class="card">
+      <h2>Live</h2>
+      <div id="signals" class="muted">Open open.spotify.com to see the signals.</div>
+    </div>
+
+    <div id="message" class="muted"></div>
+
+    <footer>
+      <button id="snapshot" title="Copies what the extension sees, to tune the signals">Copy a snapshot</button>
+      <button id="options">Settings</button>
+    </footer>
+
+    <script src="rules.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

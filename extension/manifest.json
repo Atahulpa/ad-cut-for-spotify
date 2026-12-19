@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Ad Cut for Spotify",
+  "short_name": "Ad Cut",
+  "version": "0.1.0",
+  "description": "Detects ads on the Spotify web player, reloads the page and resumes the music.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://open.spotify.com/*"],
+  "background": {
+    "service_worker": "src/background.js",
+    "scripts": ["src/rules.js", "src/background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://open.spotify.com/*"],
+      "js": ["src/rules.js", "src/detector.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Ad Cut for Spotify",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ad-cut-for-spotify@atahulpa.github.io",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
